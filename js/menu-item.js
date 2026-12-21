@@ -28,11 +28,10 @@ export async function loadMenus() {
       JSON.stringify({
         menu: menu.data,
         timestamp: Date.now(),
-      })
+      }),
     );
   } catch (error) {
-    console.error("Lỗi khi tải dữ liệu menu:", error);
-    container.innerHTML = `<p class="text-center text-danger">Không thể tải dữ liệu.</p>`;
+    console.error("[MENU] Lỗi khi tải dữ liệu menu:", error);
   } finally {
     spinner.remove();
   }
@@ -44,7 +43,7 @@ function createSpinner() {
     "d-flex",
     "justify-content-center",
     "align-items-center",
-    "my-3"
+    "my-3",
   );
   div.innerHTML = `
     <div class="spinner-border text-brown" role="status">
@@ -79,13 +78,8 @@ function renderMenu(items, containerId) {
             <div class="card-body p-2">
               <p class="fw-bold dish-name">${item.name}</p>
               <p class="dish-price mb-2">${item.price.toLocaleString(
-                "vi-VN"
+                "vi-VN",
               )}đ</p>
-              <div class="dish-actions d-flex justify-content-center align-items-center gap-2">
-                <button class="btn btn-sm btn-dark rounded-circle">-</button>
-                <span>0</span>
-                <button class="btn btn-sm btn-dark rounded-circle">+</button>
-              </div>
             </div>
           </div>
         </div>
@@ -93,3 +87,7 @@ function renderMenu(items, containerId) {
     })
     .join("");
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadMenus();
+});

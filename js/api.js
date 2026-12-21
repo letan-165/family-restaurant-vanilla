@@ -22,12 +22,3 @@ export const itemAPI = {
     request(`/items?page=${page}&limit=${limit}&sortField=index&sortOrder=asc`),
   get: (id) => request(`/items/${id}`),
 };
-
-export const orderAPI = {
-  getAllByCustomer: (page, limit, userID, status) =>
-    request(
-      `/orders/user/${userID}?page=${page}&limit=${limit}&status=${status}&sortField=timeBooking&sortOrder=desc`
-    ),
-  booking: (data) =>
-    request("/orders", { method: "POST", body: JSON.stringify(data) }),
-};
