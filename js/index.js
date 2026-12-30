@@ -1,36 +1,20 @@
-import { itemAPI } from "./api.js";
-
-const CACHE_KEY = "INDEX_PAGE";
-const CACHE_TTL = 1000 * 60 * 10;
+import { getCatalog } from "./api.js";
 
 window.addEventListener("DOMContentLoaded", loadList);
 
 export async function loadList() {
   const container = document.getElementById("menu-list");
-  const cachedStr = localStorage.getItem(CACHE_KEY);
-  if (cachedStr) {
-    const cached = JSON.parse(cachedStr);
-    if (Date.now() - cached.timestamp < CACHE_TTL) {
-      renderMenu(cached.menu, "menu-list");
-      return;
-    }
-  }
   const spinner = createSpinner();
   container.appendChild(spinner);
 
 
   try {
-    const menu = await itemAPI.getAll(1, 4);
-
-    renderMenu(menu.data, "menu-list");
-
-    localStorage.setItem(
-      CACHE_KEY,
-      JSON.stringify({
-        menu: menu.data,
-        timestamp: Date.now(),
-      })
-    );
+    const { categories, items } = await getCatalog();
+    const firstCategory = [...categories].sort((a, b) => a.index - b.index)[0];
+    const firstItems = items
+      .filter((item) => item.category === firstCategory?.id)
+      .slice(0, 4);
+    renderMenu(firstItems, "menu-list");
   } catch (error) {
     console.error("Lỗi khi tải dữ liệu menu:", error);
     container.innerHTML = `<p class="text-center text-danger">Không thể tải dữ liệu.</p>`;
@@ -41,6 +25,9 @@ export async function loadList() {
 
 function renderMenu(items, containerId) {
   const container = document.getElementById(containerId);
+  items = (items || []).filter(
+    (item) => String(item.status || "available").trim().toLowerCase() !== "hidden",
+  );
 
   if (!items || items.length === 0) {
     container.innerHTML = `<p class="text-center text-muted">Không có món nào để hiển thị.</p>`;
@@ -49,18 +36,23 @@ function renderMenu(items, containerId) {
 
   container.innerHTML = items
     .map((item) => {
-      const imgSrc =
-        item.img && item.img.trim() !== "" ? item.img : "/public/logo.png";
+      const imgSrc = item.picture || "/public/logo.png";
+      const status = String(item.status || "available").trim().toLowerCase();
+      const unavailableClass = status === "unavailable" ? "dish-unavailable" : "";
+      const unavailableLabel = status === "unavailable"
+        ? '<span class="dish-status-label">Tạm ngưng</span>'
+        : "";
 
       return `
         <div class="col-6 col-md-3">
-          <div class="card shadow-sm border-0">
-            <img src="${imgSrc}" class="card-img-top" alt="${item.name} ">
+          <div class="card shadow-sm border-0 ${unavailableClass}">
+            <div class="dish-image-wrapper">
+              <img src="${imgSrc}" class="card-img-top" alt="${item.name}">
+              ${unavailableLabel}
+            </div>
             <div class="card-body">
               <h6 class="card-title">${item.name}</h6>
-              <p class="card-text fw-bold">${item.price.toLocaleString(
-                "vi-VN"
-              )}₫</p>
+              <p class="card-text fw-bold">${Number(item.price).toLocaleString("vi-VN")}₫</p>
             </div>
           </div>
         </div>

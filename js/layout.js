@@ -14,7 +14,6 @@ fetch("/html/layout/header.html")
       if (linkPath === currentPath)
         currentPageSpan.textContent = link.dataset.title;
     });
-
   });
 
 // --- FOOTER ---
